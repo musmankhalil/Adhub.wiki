@@ -529,4 +529,179 @@ This document outlines the coding standards and best practices for the AdScale P
    // Calculate the weighted average of performance metrics
    // using the following formula: (metric1 * weight1 + metric2 * weight2) / sum(weights)
    const weightedScore = metrics.reduce(
-     (score, metric, index)
+     (score, metric, index) => score + metric.value * weights[index],
+     0
+   ) / weights.reduce((sum, weight) => sum + weight, 0);
+   ```
+
+3. **TODO Comments**
+   ```typescript
+   // TODO: Implement caching for this API call
+   // Issue #123: https://github.com/organization/repo/issues/123
+   ```
+
+### README Files
+
+1. **Component READMEs**
+   - Include a brief description of the component's purpose
+   - Document props, including types and descriptions
+   - Provide usage examples
+   - Include any important notes or caveats
+
+2. **Module READMEs**
+   - Explain the module's responsibility
+   - List key classes and functions
+   - Provide integration examples
+   - Document configuration options
+
+## Performance Standards
+
+### Frontend Performance
+
+1. **Component Memoization**
+   ```typescript
+   // Memoize components that re-render frequently with expensive calculations
+   const MemoizedComponent = React.memo(({ data }: Props) => {
+     // Component implementation
+   });
+   
+   // Use useCallback for event handlers
+   const handleClick = useCallback(() => {
+     // Handler implementation
+   }, [dependency1, dependency2]);
+   
+   // Use useMemo for expensive computations
+   const processedData = useMemo(() => {
+     return expensiveComputation(data);
+   }, [data]);
+   ```
+
+2. **Virtualization for Long Lists**
+   ```typescript
+   import { FixedSizeList } from 'react-window';
+   
+   const CampaignList = ({ campaigns }: CampaignListProps) => {
+     const Row = ({ index, style }: { index: number; style: React.CSSProperties }) => (
+       <div style={style}>
+         <CampaignItem campaign={campaigns[index]} />
+       </div>
+     );
+     
+     return (
+       <FixedSizeList
+         height={500}
+         width="100%"
+         itemCount={campaigns.length}
+         itemSize={80}
+       >
+         {Row}
+       </FixedSizeList>
+     );
+   };
+   ```
+
+### Backend Performance
+
+1. **Database Query Optimization**
+   ```typescript
+   // Use specific columns selection
+   const users = await this.userRepository
+     .createQueryBuilder('user')
+     .select(['user.id', 'user.name', 'user.email'])
+     .where('user.isActive = :isActive', { isActive: true })
+     .getMany();
+   
+   // Use pagination
+   const campaigns = await this.campaignRepository.find({
+     skip: (page - 1) * limit,
+     take: limit,
+     order: { createdAt: 'DESC' },
+   });
+   ```
+
+2. **Caching Strategy**
+   ```typescript
+   // Use caching for expensive operations
+   @Injectable()
+   export class CampaignService {
+     constructor(
+       private readonly cacheManager: Cache,
+       private readonly campaignRepository: CampaignRepository,
+     ) {}
+     
+     async findAll(userId: string): Promise<Campaign[]> {
+       const cacheKey = `campaigns_${userId}`;
+       const cachedCampaigns = await this.cacheManager.get<Campaign[]>(cacheKey);
+       
+       if (cachedCampaigns) {
+         return cachedCampaigns;
+       }
+       
+       const campaigns = await this.campaignRepository.findByUserId(userId);
+       await this.cacheManager.set(cacheKey, campaigns, { ttl: 300 }); // 5 minutes
+       
+       return campaigns;
+     }
+   }
+   ```
+
+## Accessibility Standards
+
+1. **Semantic HTML**
+   ```tsx
+   // Good
+   <article>
+     <h2>Campaign Title</h2>
+     <p>Campaign description...</p>
+     <button onClick={handleAction}>Edit Campaign</button>
+   </article>
+   
+   // Avoid
+   <div className="campaign">
+     <div className="campaign-title">Campaign Title</div>
+     <div className="campaign-description">Campaign description...</div>
+     <div className="campaign-button" onClick={handleAction}>Edit Campaign</div>
+   </div>
+   ```
+
+2. **ARIA Attributes**
+   ```tsx
+   <button
+     aria-label="Close dialog"
+     aria-pressed={isPressed}
+     onClick={closeDialog}
+   >
+     <CloseIcon />
+   </button>
+   
+   <div
+     role="tabpanel"
+     aria-labelledby="campaign-tab"
+     id="campaign-panel"
+   >
+     {/* Tab content */}
+   </div>
+   ```
+
+3. **Keyboard Navigation**
+   ```tsx
+   const handleKeyDown = (event: React.KeyboardEvent) => {
+     if (event.key === 'Enter' || event.key === ' ') {
+       handleAction();
+     }
+   };
+   
+   <div
+     role="button"
+     tabIndex={0}
+     onClick={handleAction}
+     onKeyDown={handleKeyDown}
+   >
+     Click or press Enter
+   </div>
+   ```
+
+## Related Documentation
+- [Development Guidelines](Development-Guidelines)
+- [Git Workflow](Git-Workflow)
+- [Environment Setup](Environment-Setup)
