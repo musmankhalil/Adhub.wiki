@@ -196,4 +196,77 @@ This page details the technology stack for the AdScale Portal project, with rati
 - **Web Server**: Nginx as reverse proxy
 - **Process Management**: PM2 for application monitoring and auto-restart
 - **Scaling**: Vertical scaling through droplet upgrades initially
-- **Database**: PostgreSQL running on the same
+- **Database**: PostgreSQL running on the same droplet initially
+
+## Development Tools
+
+### Version Control
+- **GitHub**
+  - Repository management
+  - Pull request workflow
+  - Code reviews
+  - Issue tracking
+  - Project management
+
+### CI/CD
+- **GitHub Actions**
+  - Automated testing
+  - Build processes
+  - Deployment automation
+  - Environment configuration
+  - Quality checks
+
+### Code Quality
+- **ESLint with TypeScript plugins**
+  - Static code analysis
+  - TypeScript-specific rules
+  - Style enforcement
+  - Best practice enforcement
+
+- **Prettier**
+  - Consistent code formatting
+  - Integration with ESLint
+  - Pre-commit hooks for automatic formatting
+
+### Testing
+- **Jest**
+  - Unit testing for both frontend and backend
+  - Snapshot testing
+  - Mocking capabilities
+  - Coverage reporting
+
+- **React Testing Library**
+  - Component testing
+  - User-centric testing approach
+  - Accessibility testing
+
+- **Cypress**
+  - End-to-end testing
+  - Visual regression testing
+  - API testing capabilities
+
+## TypeScript Implementation Details
+
+### Type Safety Approach
+- Strict TypeScript configuration enabled
+- Interface-first design
+- Type guards for runtime type checking
+- Generic types for reusable components
+- Minimal use of "any" type
+
+### Shared Type Definitions
+- Common types shared between frontend and backend
+- API contract interfaces
+- Consistent naming conventions
+- Automatic type generation from API schema
+
+### Component Structure
+- Strong typing for component props
+- Function components with explicit return types
+- Custom hook types
+- Event handler type safety
+
+## Related Documentation
+- [Development Guidelines](Development-Guidelines)
+- [Coding Standards](Coding-Standards)
+- [System Architecture](System-Architecture)
