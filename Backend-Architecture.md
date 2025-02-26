@@ -1,8 +1,65 @@
 # Backend Architecture Wiki - AdScale Portal
 
-## Overview
-
-The AdScale Portal backend is built on a microservices architecture using NestJS with TypeScript. This document outlines the architecture decisions, component structure, and implementation guidelines for the development team.
+## Table of Contents
+- [[Overview](https://claude.ai/chat/96ea29b3-a307-4a80-aa1b-5fb154e99dea#overview)](#overview)
+  - [[Purpose](https://claude.ai/chat/96ea29b3-a307-4a80-aa1b-5fb154e99dea#purpose)](#purpose)
+  - [[Why NestJS with TypeScript?](https://claude.ai/chat/96ea29b3-a307-4a80-aa1b-5fb154e99dea#why-nestjs-with-typescript)](#why-nestjs-with-typescript)
+- [[Architecture Diagram](https://claude.ai/chat/96ea29b3-a307-4a80-aa1b-5fb154e99dea#architecture-diagram)](#architecture-diagram)
+- [[Technology Stack](https://claude.ai/chat/96ea29b3-a307-4a80-aa1b-5fb154e99dea#technology-stack)](#technology-stack)
+  - [[Core Backend Technologies](https://claude.ai/chat/96ea29b3-a307-4a80-aa1b-5fb154e99dea#core-backend-technologies)](#core-backend-technologies)
+  - [[Infrastructure](https://claude.ai/chat/96ea29b3-a307-4a80-aa1b-5fb154e99dea#infrastructure)](#infrastructure)
+- [[Microservices Architecture](https://claude.ai/chat/96ea29b3-a307-4a80-aa1b-5fb154e99dea#microservices-architecture)](#microservices-architecture)
+  - [[Why Microservices?](https://claude.ai/chat/96ea29b3-a307-4a80-aa1b-5fb154e99dea#why-microservices)](#why-microservices)
+  - [[Service Boundaries](https://claude.ai/chat/96ea29b3-a307-4a80-aa1b-5fb154e99dea#service-boundaries)](#service-boundaries)
+  - [[Inter-Service Communication](https://claude.ai/chat/96ea29b3-a307-4a80-aa1b-5fb154e99dea#inter-service-communication)](#inter-service-communication)
+    - [[Communication Patterns Explained](https://claude.ai/chat/96ea29b3-a307-4a80-aa1b-5fb154e99dea#communication-patterns-explained)](#communication-patterns-explained)
+- [[Database Design](https://claude.ai/chat/96ea29b3-a307-4a80-aa1b-5fb154e99dea#database-design)](#database-design)
+  - [[Database Selection Rationale](https://claude.ai/chat/96ea29b3-a307-4a80-aa1b-5fb154e99dea#database-selection-rationale)](#database-selection-rationale)
+  - [[Schema Strategy](https://claude.ai/chat/96ea29b3-a307-4a80-aa1b-5fb154e99dea#schema-strategy)](#schema-strategy)
+  - [[Data Models](https://claude.ai/chat/96ea29b3-a307-4a80-aa1b-5fb154e99dea#data-models)](#data-models)
+  - [[TypeScript Type Safety](https://claude.ai/chat/96ea29b3-a307-4a80-aa1b-5fb154e99dea#typescript-type-safety)](#typescript-type-safety)
+- [[API Design](https://claude.ai/chat/96ea29b3-a307-4a80-aa1b-5fb154e99dea#api-design)](#api-design)
+  - [[API Design Philosophy](https://claude.ai/chat/96ea29b3-a307-4a80-aa1b-5fb154e99dea#api-design-philosophy)](#api-design-philosophy)
+  - [[REST API Standards](https://claude.ai/chat/96ea29b3-a307-4a80-aa1b-5fb154e99dea#rest-api-standards)](#rest-api-standards)
+  - [[TypeScript Integration](https://claude.ai/chat/96ea29b3-a307-4a80-aa1b-5fb154e99dea#typescript-integration)](#typescript-integration)
+  - [[Sample Endpoint Structure](https://claude.ai/chat/96ea29b3-a307-4a80-aa1b-5fb154e99dea#sample-endpoint-structure)](#sample-endpoint-structure)
+- [[Authentication and Authorization](https://claude.ai/chat/96ea29b3-a307-4a80-aa1b-5fb154e99dea#authentication-and-authorization)](#authentication-and-authorization)
+  - [[Authentication Flow](https://claude.ai/chat/96ea29b3-a307-4a80-aa1b-5fb154e99dea#authentication-flow)](#authentication-flow)
+  - [[Authorization Strategy](https://claude.ai/chat/96ea29b3-a307-4a80-aa1b-5fb154e99dea#authorization-strategy)](#authorization-strategy)
+  - [[Implementation with NestJS Guards](https://claude.ai/chat/96ea29b3-a307-4a80-aa1b-5fb154e99dea#implementation-with-nestjs-guards)](#implementation-with-nestjs-guards)
+- [[Ad Platform Integrations](https://claude.ai/chat/96ea29b3-a307-4a80-aa1b-5fb154e99dea#ad-platform-integrations)](#ad-platform-integrations)
+  - [[Integration Challenges](https://claude.ai/chat/96ea29b3-a307-4a80-aa1b-5fb154e99dea#integration-challenges)](#integration-challenges)
+  - [[Integration Architecture](https://claude.ai/chat/96ea29b3-a307-4a80-aa1b-5fb154e99dea#integration-architecture)](#integration-architecture)
+  - [[Platform-Specific Adapters](https://claude.ai/chat/96ea29b3-a307-4a80-aa1b-5fb154e99dea#platform-specific-adapters)](#platform-specific-adapters)
+  - [[Data Synchronization](https://claude.ai/chat/96ea29b3-a307-4a80-aa1b-5fb154e99dea#data-synchronization)](#data-synchronization)
+- [[Data Processing Pipeline](https://claude.ai/chat/96ea29b3-a307-4a80-aa1b-5fb154e99dea#data-processing-pipeline)](#data-processing-pipeline)
+  - [[Data Processing Requirements](https://claude.ai/chat/96ea29b3-a307-4a80-aa1b-5fb154e99dea#data-processing-requirements)](#data-processing-requirements)
+  - [[Event-Driven Architecture](https://claude.ai/chat/96ea29b3-a307-4a80-aa1b-5fb154e99dea#event-driven-architecture)](#event-driven-architecture)
+  - [[Analytics Processing Flow](https://claude.ai/chat/96ea29b3-a307-4a80-aa1b-5fb154e99dea#analytics-processing-flow)](#analytics-processing-flow)
+  - [[Implementation with NestJS](https://claude.ai/chat/96ea29b3-a307-4a80-aa1b-5fb154e99dea#implementation-with-nestjs)](#implementation-with-nestjs)
+- [[Error Handling and Logging](https://claude.ai/chat/96ea29b3-a307-4a80-aa1b-5fb154e99dea#error-handling-and-logging)](#error-handling-and-logging)
+  - [[Global Exception Filter](https://claude.ai/chat/96ea29b3-a307-4a80-aa1b-5fb154e99dea#global-exception-filter)](#global-exception-filter)
+  - [[Structured Logging](https://claude.ai/chat/96ea29b3-a307-4a80-aa1b-5fb154e99dea#structured-logging)](#structured-logging)
+- [[Testing Strategy](https://claude.ai/chat/96ea29b3-a307-4a80-aa1b-5fb154e99dea#testing-strategy)](#testing-strategy)
+  - [[Unit Testing](https://claude.ai/chat/96ea29b3-a307-4a80-aa1b-5fb154e99dea#unit-testing)](#unit-testing)
+  - [[Integration Testing](https://claude.ai/chat/96ea29b3-a307-4a80-aa1b-5fb154e99dea#integration-testing)](#integration-testing)
+  - [[E2E Testing](https://claude.ai/chat/96ea29b3-a307-4a80-aa1b-5fb154e99dea#e2e-testing)](#e2e-testing)
+- [[Development Workflow](https://claude.ai/chat/96ea29b3-a307-4a80-aa1b-5fb154e99dea#development-workflow)](#development-workflow)
+  - [[Local Development](https://claude.ai/chat/96ea29b3-a307-4a80-aa1b-5fb154e99dea#local-development)](#local-development)
+  - [[CI/CD Pipeline](https://claude.ai/chat/96ea29b3-a307-4a80-aa1b-5fb154e99dea#cicd-pipeline)](#cicd-pipeline)
+- [[Deployment Strategy](https://claude.ai/chat/96ea29b3-a307-4a80-aa1b-5fb154e99dea#deployment-strategy)](#deployment-strategy)
+  - [[Deployment Philosophy](https://claude.ai/chat/96ea29b3-a307-4a80-aa1b-5fb154e99dea#deployment-philosophy)](#deployment-philosophy)
+  - [[Initial Deployment](https://claude.ai/chat/96ea29b3-a307-4a80-aa1b-5fb154e99dea#initial-deployment)](#initial-deployment)
+  - [[Scaling Plan](https://claude.ai/chat/96ea29b3-a307-4a80-aa1b-5fb154e99dea#scaling-plan)](#scaling-plan)
+- [[Performance Optimization](https://claude.ai/chat/96ea29b3-a307-4a80-aa1b-5fb154e99dea#performance-optimization)](#performance-optimization)
+  - [[Database Optimization](https://claude.ai/chat/96ea29b3-a307-4a80-aa1b-5fb154e99dea#database-optimization)](#database-optimization)
+  - [[API Optimization](https://claude.ai/chat/96ea29b3-a307-4a80-aa1b-5fb154e99dea#api-optimization)](#api-optimization)
+- [[Security Considerations](https://claude.ai/chat/96ea29b3-a307-4a80-aa1b-5fb154e99dea#security-considerations)](#security-considerations)
+  - [[Data Protection](https://claude.ai/chat/96ea29b3-a307-4a80-aa1b-5fb154e99dea#data-protection)](#data-protection)
+  - [[API Security](https://claude.ai/chat/96ea29b3-a307-4a80-aa1b-5fb154e99dea#api-security)](#api-security)
+- [[Documentation](https://claude.ai/chat/96ea29b3-a307-4a80-aa1b-5fb154e99dea#documentation)](#documentation)
+  - [[API Documentation](https://claude.ai/chat/96ea29b3-a307-4a80-aa1b-5fb154e99dea#api-documentation)](#api-documentation)
+  - [[Implementation Guidelines](https://claude.ai/chat/96ea29b3-a307-4a80-aa1b-5fb154e99dea#implementation-guidelines)](#implementation-guidelines)
 
 ## Architecture Diagram
 
@@ -60,9 +117,21 @@ The AdScale Portal backend is built on a microservices architecture using NestJS
 
 ## Microservices Architecture
 
+### Why Microservices?
+
+We've chosen a microservices architecture to enable:
+
+1. **Team Autonomy**: Different teams can develop, deploy, and scale services independently.
+2. **Technology Flexibility**: Each service can use the most appropriate tools for its specific requirements.
+3. **Fault Isolation**: Issues in one service don't necessarily affect others.
+4. **Scalability**: Services can be scaled independently based on their specific load patterns.
+5. **Focused Development**: Smaller codebases are easier to understand and maintain.
+
+The complexity trade-off is managed through well-defined service boundaries and communication protocols.
+
 ### Service Boundaries
 
-Our microservices are organized around business capabilities:
+Our microservices are organized around business capabilities, following the Domain-Driven Design principle of bounded contexts:
 
 1. **User Service**
    - User authentication and management
@@ -105,7 +174,45 @@ Services communicate through:
 - **Synchronous**: REST APIs for direct requests
 - **Asynchronous**: Message queue (RabbitMQ) for events and background processing
 
+#### Communication Patterns Explained
+
+1. **Request-Response (Synchronous)**
+   - Used for: User-triggered actions requiring immediate feedback
+   - Implementation: REST APIs with typed requests/responses
+   - Advantages: Simple, direct, immediate consistency
+   - Challenges: Tight coupling, potential cascading failures
+
+2. **Event-Driven (Asynchronous)**
+   - Used for: Background processing, eventual consistency updates, notifications
+   - Implementation: RabbitMQ with typed event payloads
+   - Advantages: Loose coupling, better fault tolerance, improved scalability
+   - Challenges: Complex state tracking, eventual consistency management
+
+3. **When to Use Each Pattern**
+   - Use synchronous calls when the client needs an immediate response
+   - Use asynchronous events for state changes that other services should react to
+   - Prefer asynchronous communication for cross-service operations
+
 ## Database Design
+
+### Database Selection Rationale
+
+Our database choices are driven by the specific requirements of different data types:
+
+1. **PostgreSQL for Transactional Data**
+   - Why: Strong ACID compliance, relational integrity, mature ecosystem
+   - Use cases: User data, campaign structures, business-critical information
+   - Key features we leverage: JSON support, sophisticated indexing, transactions
+
+2. **MongoDB for Analytics Data**
+   - Why: Schema flexibility, horizontal scaling, optimized for read-heavy workloads
+   - Use cases: Performance metrics, historical data, platform-specific structured data
+   - Key features we leverage: Aggregation pipeline, time-series collections, sharding
+
+3. **Redis for Caching/Temporary Storage**
+   - Why: In-memory performance, data structures, pub/sub capabilities
+   - Use cases: Caching, rate limiting, session storage, real-time features
+   - Key features we leverage: Expiration policies, atomic operations, Lua scripting
 
 ### Schema Strategy
 
@@ -174,6 +281,17 @@ We maintain end-to-end type safety with:
 - DTO (Data Transfer Object) validation
 
 ## API Design
+
+### API Design Philosophy
+
+Our API design follows these key principles:
+
+1. **Resource-Oriented**: APIs are organized around resources rather than actions
+2. **Predictable**: Consistent patterns make the API intuitive and self-documenting
+3. **Evolvable**: Versioning and backward compatibility built-in from the start
+4. **Secure by Default**: Authentication, authorization, and input validation at every layer
+5. **Performance-Conscious**: Optimized for common access patterns
+6. **Developer-Friendly**: Complete TypeScript types and documentation
 
 ### REST API Standards
 
@@ -259,6 +377,23 @@ export class PermissionGuard implements CanActivate {
 
 ## Ad Platform Integrations
 
+### Integration Challenges
+
+Integrating with multiple ad platforms presents several challenges:
+
+1. **API Inconsistencies**: Each platform has its own API structure, authentication methods, and data models
+2. **Rate Limiting**: Each platform imposes different API call quotas and rate limits
+3. **Data Normalization**: Converting platform-specific data to our unified model
+4. **Authentication Complexity**: Managing OAuth flows and token refreshes
+5. **Change Management**: Adapting to frequent platform API changes
+
+Our architecture addresses these challenges through:
+- Platform-specific adapters with unified interfaces
+- Robust error handling and retries
+- Centralized token management
+- Comprehensive logging for troubleshooting
+- Modular design for easy updates
+
 ### Integration Architecture
 
 Each ad platform integration follows a consistent pattern:
@@ -301,6 +436,27 @@ Synchronization follows these steps:
 5. Event published for any significant changes
 
 ## Data Processing Pipeline
+
+### Data Processing Requirements
+
+Our platform needs to process large volumes of advertising data from multiple platforms:
+
+1. **Data Volume Considerations**:
+   - Daily synchronization of performance metrics
+   - Historical data for trend analysis
+   - Potentially millions of data points for large advertisers
+
+2. **Processing Requirements**:
+   - Near real-time updates for dashboards
+   - Aggregations across multiple dimensions
+   - Cross-platform data normalization
+   - Computationally intensive optimization algorithms
+
+3. **Key Challenges**:
+   - Handling platform API rate limits
+   - Managing processing delays
+   - Ensuring data consistency
+   - Optimizing for query performance
 
 ### Event-Driven Architecture
 
@@ -443,11 +599,29 @@ End-to-end testing for critical flows:
 
 ## Deployment Strategy
 
+### Deployment Philosophy
+
+Our deployment strategy balances several factors:
+
+1. **Cost Efficiency**: Starting with minimal infrastructure to control costs
+2. **Simplicity**: Initially focusing on a straightforward setup that's easy to maintain
+3. **Scalability Path**: Clear upgrade path as user base and processing needs grow
+4. **Reliability**: Implementing proper monitoring and recovery mechanisms even in the simple setup
+
 ### Initial Deployment
 
 - Single DigitalOcean droplet ($5/month)
 - Nginx as reverse proxy
 - PM2 for process management
+- Regular backups to cloud storage
+
+#### Why This Approach?
+
+This approach allows us to launch quickly with minimal infrastructure costs while maintaining reasonable performance for early users. The DigitalOcean droplet provides:
+- Sufficient resources for our MVP
+- Easy vertical scaling options
+- Simple management compared to container orchestration
+- Cost control during the initial market validation phase
 
 ### Scaling Plan
 
@@ -502,10 +676,34 @@ As the application grows:
 - Error handling patterns
 - Testing requirements
 
-## Next Steps
+## Overview
 
-1. Set up the initial NestJS project structure
-2. Implement authentication service
-3. Create database migration strategy
-4. Develop first ad platform integration (Google Ads)
-5. Build CI/CD pipeline
+The AdScale Portal backend is built on a microservices architecture using NestJS with TypeScript. 
+
+This document serves three primary purposes:
+
+1. **Architecture Decisions**: Documents and explains key architectural choices, including technology stack, service boundaries, database selections, and communication patterns.
+
+2. **Component Structure**: Defines the organization of system components, their relationships, responsibilities, and interactions within the overall system.
+
+3. **Implementation Guidelines**: Provides specific technical guidance, standards, and best practices for the development team to follow when building the system.
+
+### Purpose
+
+This wiki serves as the central reference for our backend architecture decisions. It aims to:
+
+- Provide clear guidance for implementing backend components
+- Ensure consistency across services
+- Document technical decisions for future reference
+- Help onboard new developers quickly
+- Align implementation with business requirements
+
+### Why NestJS with TypeScript?
+
+We've selected NestJS with TypeScript for several reasons:
+
+1. **Type Safety**: TypeScript provides compile-time type checking, significantly reducing runtime errors and improving developer productivity.
+2. **Modularity**: NestJS's module system naturally supports our microservices architecture.
+3. **Decorators & Metadata**: Makes implementing complex patterns like dependency injection and validation more straightforward.
+4. **Standardization**: NestJS enforces architectural patterns, reducing the "wild west" approach in Node.js development.
+5. **Enterprise-Ready**: Built-in support for features we need: OpenAPI, validation, authentication, and testing.
