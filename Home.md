@@ -3,7 +3,7 @@
 Welcome to the official wiki for the AdScale-like portal development project. This wiki serves as the central knowledge base for all aspects of the project.
 
 ## Quick Links
-- [Project Overview](#project-overview)
+- [Project Overview](#Project-Overview)
 - [Development Guidelines](#development-guidelines)
 - [Architecture Documentation](#architecture-documentation)
 - [Sprint Planning](#sprint-planning)
