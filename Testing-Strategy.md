@@ -1,4 +1,4 @@
-<html><head></head><body><h1>Testing Strategy for AdScale-like Portal</h1>
+<html><head></head><body><h1>Testing Strategy</h1>
 <h2>1. Introduction</h2>
 <p>This document outlines the comprehensive testing strategy for our AdScale-like portal project. The strategy is designed to ensure high-quality software delivery throughout the development lifecycle, from foundation to launch and scaling phases. Our approach incorporates various testing methodologies tailored to different aspects of the application, considering our React with Next.js TypeScript frontend and NestJS TypeScript backend architecture.</p>
 <h2>2. Testing Objectives</h2>
